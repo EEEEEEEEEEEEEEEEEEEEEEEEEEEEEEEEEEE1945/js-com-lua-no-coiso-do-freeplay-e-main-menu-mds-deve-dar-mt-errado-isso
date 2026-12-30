@@ -52,6 +52,8 @@ class FreeplayState extends MusicBeatState
   var visibleStart:Int = 0;
   var visibleEnd:Int = 0;
   var layoutDirty:Bool = true;
+  var menuLuas:Array<psychlua.MenuLua> = [];
+
 
   override function create()
   {
@@ -202,6 +204,26 @@ class FreeplayState extends MusicBeatState
     
     Paths.clearUnusedMemory();
     super.create();
+	menuLuas = psychlua.MenuLua.loadMenuScripts('freeplay');
+    for (s in menuLuas) s.call('__fdc_create');
+    for (s in menuLuas)
+    {
+      if (s.blockVanillaInput)
+      {
+        bg.visible = false;
+        grpSongs.visible = false;
+        grpIcons.visible = false;
+        scoreBG.visible = false;
+        scoreText.visible = false;
+        diffText.visible = false;
+        bottomBG.visible = false;
+        bottomText.visible = false;
+        if (songSearchText != null) songSearchText.visible = false;
+        if (buttonTop != null) buttonTop.visible = false;
+      }
+      s.call('__fdc_createPost');
+    }
+
   }
 
   var noResultsText:FlxText;
@@ -373,6 +395,18 @@ class FreeplayState extends MusicBeatState
   }
 
   override function update(elapsed:Float)
+    var blockVanilla:Bool = false;
+    for (s in menuLuas)
+    {
+      s.updateStep(elapsed);
+      if (s.blockVanillaInput) blockVanilla = true;
+    }
+    if (blockVanilla)
+    {
+      super.update(elapsed);
+      return;
+    }
+
   {
     if (FlxG.sound.music != null) Conductor.songPosition = FlxG.sound.music.time;
 
@@ -929,4 +963,10 @@ class SongMetadata
     this.folder = Mods.currentModDirectory;
     if (this.folder == null) this.folder = '';
   }
+	  override function destroy()
+  {
+    for (s in menuLuas) s.stop();
+    super.destroy();
+  }
+
 }
