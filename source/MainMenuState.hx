@@ -13,6 +13,8 @@ import flixel.addons.plugin.screengrab.FlxScreenGrab;
 
 class MainMenuState extends MusicBeatState
 {
+var menuLuas:Array<psychlua.MenuLua> = [];
+
   public static final gitCommit:String = HaxeCommit.getGitCommitHash();
 
   public static var psychEngineJSVersion:String = '1.52.0'; // This is also used for Discord RPC
@@ -206,6 +208,17 @@ class MainMenuState extends MusicBeatState
     tipTextStartScrolling();
 
     super.create();
+	  		menuLuas = psychlua.MenuLua.loadMenuScripts('mainMenu');
+		for (s in menuLuas) s.call('__fdc_create');
+		for (s in menuLuas)
+		{
+			if (s.blockVanillaInput)
+			{
+				if (menuItems != null) menuItems.visible = false;
+			}
+			s.call('__fdc_createPost');
+		}
+
   }
 
   var selectedSomethin:Bool = false;
@@ -273,6 +286,18 @@ class MainMenuState extends MusicBeatState
 
   override function update(elapsed:Float)
   {
+	  	var blockVanilla:Bool = false;
+		for (s in menuLuas)
+		{
+			s.updateStep(elapsed);
+			if (s.blockVanillaInput) blockVanilla = true;
+		}
+		if (blockVanilla)
+		{
+			super.update(elapsed);
+			return;
+		}
+
     FlxG.camera.followLerp = 7.5;
     if (tipTextScrolling)
     {
@@ -425,4 +450,10 @@ class MainMenuState extends MusicBeatState
       }
     });
   }
+		override function destroy()
+	{
+		for (s in menuLuas) s.stop();
+		super.destroy();
+	}
+
 }
