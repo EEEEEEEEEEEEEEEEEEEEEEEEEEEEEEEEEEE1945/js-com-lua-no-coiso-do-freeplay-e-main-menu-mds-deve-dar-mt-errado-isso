@@ -395,6 +395,7 @@ class FreeplayState extends MusicBeatState
   }
 
   override function update(elapsed:Float)
+  {
     var blockVanilla:Bool = false;
     for (s in menuLuas)
     {
@@ -406,8 +407,6 @@ class FreeplayState extends MusicBeatState
       super.update(elapsed);
       return;
     }
-
-  {
     if (FlxG.sound.music != null) Conductor.songPosition = FlxG.sound.music.time;
 
     if (FlxG.sound.music.volume < 0.7)
